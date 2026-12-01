@@ -1,0 +1,93 @@
+name: Journal exact-checkout CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  recovery-verify:
+    name: Journal recovery checkout Verify
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.head_ref == 'ci/journal-exact-checkout' && github.base_ref == 'main' && github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_BASE_SHA: fa1d9362ef39bd2a9cb1088d99c934179dacd05b
+      GITHUB_HEAD_SHA: 9fd351b49683f4983e4e5eef5998312e1fb38cdd
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: 9fd351b49683f4983e4e5eef5998312e1fb38cdd
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Validate exact recovery checkout
+        shell: bash
+        run: |
+          if [[ "${GITHUB_HEAD_REF}" != ci/journal-exact-checkout || "${GITHUB_BASE_REF}" != main ]]; then
+            echo '::error::unexpected PR refs'
+            exit 1
+          fi
+          shallow=$(git rev-parse --is-shallow-repository)
+          if [[ "$shallow" != false ]]; then
+            echo '::error::shallow checkout or invalid repository'
+            exit 1
+          fi
+          head=$(git rev-parse HEAD)
+          if [[ "$head" != "$GITHUB_HEAD_SHA" ]]; then
+            echo '::error::unexpected HEAD'
+            exit 1
+          fi
+          ancestry=$(git rev-list --parents -n 1 HEAD)
+          if [[ "$ancestry" != "$head $GITHUB_BASE_SHA" ]]; then
+            echo '::error::unexpected parent list'
+            exit 1
+          fi
+          native_workflow=$(git rev-parse HEAD:.github/workflows/ci.yml)
+          printf 'Validated non-shallow checkout\nValidated HEAD: %s\nValidated sole parent: %s\n' "$head" "$GITHUB_BASE_SHA"
+          printf 'Probe workflow: %s at %s\nPinned Verify workflow: %s:.github/workflows/ci.yml (blob %s)\n' \
+            "$GITHUB_WORKFLOW_REF" "$GITHUB_WORKFLOW_SHA" "$head" "$native_workflow"
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+          run_install: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Test
+        run: pnpm test
+
+      - name: Validate production Compose configuration
+        run: docker compose --env-file tests/fixtures/compose-production.env -f compose.production.yml config --quiet
+
+      - name: Check asset integrity
+        run: pnpm assets:check
+
+      - name: Generate Prisma client
+        run: pnpm -C apps/web exec prisma generate
+
+      - name: Lint relevant changes (full lint on uncertainty)
+        run: pnpm lint:changed
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build:ci
