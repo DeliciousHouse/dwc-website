@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Delicious Wines",
     short_name: "Delicious Wines",
-    description: "An editorial wine list with clear context.",
+    description: "The table is set and you know the story of the bottle in your hand. A short wine list with clear context for every pick.",
     start_url: "/",
     display: "browser",
     background_color: BACKGROUND,
