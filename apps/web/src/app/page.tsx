@@ -13,7 +13,7 @@ export default function Home() {
       {/* Hero */}
       <section className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
         <div className="space-y-5">
-          <p className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Delicious Wines</p>
+          <p className="hidden text-xs uppercase tracking-[0.2em] text-muted-foreground lg:block">Delicious Wines</p>
           <h1 className="dw-h1">The table is set, and you know the story of the bottle in your hand.</h1>
           <p className="dw-lead max-w-xl">
             We publish each bottle with the context to back it up: the people, the place and the table it is made for. The list is short. The standards are strict.
@@ -23,6 +23,9 @@ export default function Home() {
               <Link href="/story">Read the story</Link>
             </Button>
           </div>
+          <p className="text-xs text-muted-foreground">
+            Adult signature required where applicable. Must be 21+ to purchase.
+          </p>
         </div>
         <div className="relative order-first aspect-[4/5] w-full lg:order-none">
           <SiteImage
