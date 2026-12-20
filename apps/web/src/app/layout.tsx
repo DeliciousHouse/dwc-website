@@ -36,17 +36,17 @@ export const metadata: Metadata = {
     default: "Delicious Wines",
     template: "%s | Delicious Wines",
   },
-  description: "An editorial wine list with clear context.",
+  description: "The table is set and you know the story of the bottle in your hand. A short wine list with clear context for every pick.",
   openGraph: {
     type: "website",
     title: "Delicious Wines",
-    description: "An editorial wine list with clear context.",
+    description: "The table is set and you know the story of the bottle in your hand. A short wine list with clear context for every pick.",
     siteName: "Delicious Wines",
   },
   twitter: {
     card: "summary_large_image",
     title: "Delicious Wines",
-    description: "An editorial wine list with clear context.",
+    description: "The table is set and you know the story of the bottle in your hand. A short wine list with clear context for every pick.",
   },
 };
 
